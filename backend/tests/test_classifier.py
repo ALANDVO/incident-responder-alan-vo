@@ -84,6 +84,40 @@ class TestClassifyIncident:
         assert 0.0 <= result.confidence <= 1.0
         assert len(result.reasoning) > 0
 
+    def test_sev3_confidence_capped_at_0_30(self):
+        """SEV3 confidence must not exceed 0.30 even with multiple indicators.
+
+        SEV3 base confidence is 0.45, but an implementation-defined cap ensures
+        it never exceeds 0.30 to maintain severity distinction.
+        """
+        # 'warning' is a SEV3-unique indicator (not in SEV2 patterns)
+        result = classify_incident("Warning: elevated CPU on web nodes")
+        assert result.severity == SeverityLevel.SEV3
+        assert result.confidence <= 0.30, (
+            f"SEV3 confidence {result.confidence} exceeds cap of 0.30"
+        )
+
+        # 'intermittent' is a SEV3-unique indicator
+        result2 = classify_incident("Intermittent connection resets on auth-service")
+        assert result2.severity == SeverityLevel.SEV3
+        assert result2.confidence <= 0.30, (
+            f"SEV3 confidence {result2.confidence} exceeds cap of 0.30"
+        )
+
+        # Multiple SEV3 indicators should still be capped
+        result3 = classify_incident("Warning and intermittent issues detected")
+        assert result3.severity == SeverityLevel.SEV3
+        assert result3.confidence <= 0.30, (
+            f"SEV3 confidence {result3.confidence} exceeds cap of 0.30 with multiple indicators"
+        )
+
+        # Verify SEV1 is NOT capped at 0.30 (SEV1 should have higher confidence)
+        result4 = classify_incident("Service is down and unavailable")
+        assert result4.severity == SeverityLevel.SEV1
+        assert result4.confidence > 0.30, (
+            f"SEV1 confidence {result4.confidence} should exceed 0.30"
+        )
+
 
 class TestGenerateContainmentPlan:
     """Severity-specific containment playbooks."""
