@@ -13,6 +13,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 
+# Minimum confidence floor for classification results.
+# Ensures a baseline confidence is always present even when no severity
+# indicators are matched, preventing zero-confidence results that would
+# be unhelpful for downstream routing or display purposes.
+MIN_CONFIDENCE: float = 0.10
+
 from app.models import SeverityLevel, CommsChannel, CommsPhase
 
 
@@ -180,7 +186,7 @@ def classify_incident(text: str) -> ClassificationResult:
     if not text or not text.strip():
         return ClassificationResult(
             severity=SeverityLevel.SEV3,
-            confidence=0.10,
+            confidence=MIN_CONFIDENCE,
             reasoning="No incident text provided; defaulting to SEV3 for manual review.",
             indicators=[],
         )

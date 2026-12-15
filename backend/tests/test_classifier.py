@@ -67,6 +67,15 @@ class TestClassifyIncident:
         assert result.severity == SeverityLevel.SEV3
         assert result.confidence < 0.5
 
+    def test_classify_whitespace_only_defaults_sev3(self):
+        """Whitespace-only text defaults to SEV3 with minimum confidence."""
+        result = classify_incident("   ")
+        assert result.severity == SeverityLevel.SEV3
+        assert result.confidence == 0.10
+        assert len(result.indicators) == 0
+
+
+
     def test_classify_confidence_increases_with_indicators(self):
         """More matching indicators → higher confidence."""
         single = classify_incident("Service is down")
