@@ -1,6 +1,13 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.8.0 — work-in-progress checkpoint
+
+### Added
+- Deterministic postmortem skeleton detected_at parameter now tested with custom timestamps
 
 Partial code published for continued development. Known issues: STATUS.md.
 
@@ -43,7 +50,7 @@ All notable changes to this project will be documented in this file.
 - Multi-channel comms template generation (Status Page, Slack, Email) that produces real templates from incident data instead of leaking LLM instruction text into output.
 - Deterministic postmortem skeleton generator with timeline reconstruction, root-cause hypothesis, severity-based action items, and [TO BE VERIFIED] markers for unsupported claims.
 
-### Fixed
+### Added
 - Deterministic triage fallback no longer returns a hardcoded SEV3/0.5 confidence for every incident; severity is now derived from incident content.
 - Comms fallback no longer leaks internal LLM instruction text (e.g., "Write the initial status page update…") into user-facing template output.
 - `llm_provider`/`llm_model` fields on TriageResult, BlastAnalysis, CommsTemplate, and Postmortem now correctly report "fallback"/"none" when the deterministic path is used.

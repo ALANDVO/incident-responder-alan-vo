@@ -6,6 +6,8 @@ postmortem skeleton generation — all without any LLM or network dependency.
 """
 import pytest
 
+from datetime import datetime, timezone
+
 from app.models import SeverityLevel, CommsChannel, CommsPhase
 from app.services.classifier import (
     classify_incident,
@@ -373,3 +375,30 @@ class TestPostmortemSkeleton:
             incident_raw_data="Database outage — data loss detected",
         )
         assert "SEV1" in result["summary"]
+
+
+    def test_postmortem_detected_at_parameter(self):
+        """Test that detected_at parameter controls timeline reference time.
+
+        When detected_at is provided, the timeline uses that timestamp.
+        When omitted, a fixed reference time (2026-01-01) is used for
+        deterministic output.
+        """
+        # Default: fixed reference time
+        result_default = generate_postmortem_skeleton(
+            incident_title="Default time test",
+            incident_description="Test description",
+        )
+        assert "2026-01-01T00:00:00+00:00" in result_default["timeline"]
+
+        # Custom detected_at
+        custom_time = datetime(2024, 3, 20, 14, 30, 0, tzinfo=timezone.utc)
+        result_custom = generate_postmortem_skeleton(
+            incident_title="Custom time test",
+            incident_description="Test description",
+            detected_at=custom_time,
+        )
+        assert "2024-03-20T14:30:00+00:00" in result_custom["timeline"]
+
+        # Timelines should differ
+        assert result_default["timeline"] != result_custom["timeline"]
