@@ -206,7 +206,7 @@ def classify_incident(text: str) -> ClassificationResult:
     if matched_severity is None:
         return ClassificationResult(
             severity=SeverityLevel.SEV3,
-            confidence=0.30,
+            confidence=MIN_CONFIDENCE,
             reasoning=(
                 "No severity indicators matched; defaulting to SEV3 for "
                 "manual review. No keywords for outage, degradation, "
